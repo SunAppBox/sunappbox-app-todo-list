@@ -1,0 +1,41 @@
+name: Package and release
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+      - name: Test and package the exact tagged version
+        run: |
+          node --check app.mjs
+          node --test
+          python3 scripts/package.py --tag "$GITHUB_REF_NAME"
+          cd dist
+          sha256sum --check sunappbox-app.zip.sha256
+      - name: Publish release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" --json isDraft --jq .isDraft; then
+            echo "A release already exists for this tag. Inspect it before retrying." >&2
+            exit 1
+          fi
+          gh release create "$GITHUB_REF_NAME" \
+            dist/sunappbox-app.zip dist/sunappbox-app.zip.sha256 \
+            --verify-tag --generate-notes

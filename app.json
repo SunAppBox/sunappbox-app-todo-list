@@ -1,0 +1,13 @@
+{
+  "appJsonVersion": "1.0",
+  "version": "1.0.0",
+  "author": "sunappbox",
+  "appId": "sunappbox.todo-list",
+  "appInfo": {
+    "appName": "Todo List",
+    "description": "轻量的离线待办清单，支持筛选、进度统计与本地备份。"
+  },
+  "entry": "index.html",
+  "icon": "icon.png",
+  "iconVersion": 1
+}
